@@ -128,7 +128,16 @@
             color: var(--lv-dark);
         }
 
-        .recipe-instructions {
+        .section-label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--lv-gold);
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+        }
+
+        .recipe-block {
             font-size: 0.95rem;
             color: #444;
             white-space: pre-wrap;
@@ -202,7 +211,12 @@
 
     <div class="card recipe-content" id="recipe-display-card">
         <h2 class="recipe-title" id="display-title"></h2>
-        <div class="recipe-instructions" id="display-instructions"></div>
+        
+        <div class="section-label">📋 Ingredients 材料</div>
+        <div class="recipe-block" id="display-ingredients"></div>
+
+        <div class="section-label">📖 Instructions 做法</div>
+        <div class="recipe-block" id="display-instructions"></div>
         
         <button class="share-btn" onclick="copyToClipboard()">
             複製完整訊息 (Copy Message)
@@ -219,7 +233,7 @@
 
     let recipesData = [];
 
-    // 🔥 修正版：標準 RFC 4180 規格的 CSV 解析器，能完美阻隔儲存格內的換行
+    // 支援 Alt+Enter 換行的三欄位（A, B, C）CSV 解析器
     function parseCSV(text) {
         let lines = [];
         let row = [];
@@ -232,14 +246,14 @@
 
             if (inQuotes) {
                 if (char === '"') {
-                    if (nextChar === '"') { // 處理連續兩個雙引號轉義成單個雙引號
+                    if (nextChar === '"') {
                         field += '"';
                         i++;
-                    } else { // 離開雙引號狀態
+                    } else {
                         inQuotes = false;
                     }
                 } else {
-                    field += char; // 把包括 \n 在內的所有儲存格內容全部存入欄位
+                    field += char;
                 }
             } else {
                 if (char === '"') {
@@ -248,7 +262,7 @@
                     row.push(field.trim());
                     field = '';
                 } else if (char === '\n' || (char === '\r' && nextChar === '\n')) {
-                    if (char === '\r') i++; // 處理 windows 換行
+                    if (char === '\r') i++;
                     row.push(field.trim());
                     lines.push(row);
                     row = [];
@@ -263,14 +277,15 @@
             lines.push(row);
         }
 
-        // 資料結構轉換與過濾
         let result = [];
         lines.forEach((row, index) => {
-            if (index === 0) return; // 跳過第一行（標題列）
-            if (row.length >= 2 && row[0]) {
+            if (index === 0) return; // 跳過首行標題列
+            // 確保至少有食譜名稱 (Column A)
+            if (row.length >= 1 && row[0]) {
                 result.push({
                     name: row[0],
-                    instructions: row[1]
+                    ingredients: row[1] || '無',   // Column B: 材料
+                    instructions: row[2] || '無'   // Column C: 做法
                 });
             }
         });
@@ -313,6 +328,7 @@
         const select = document.getElementById('recipe-select');
         const displayCard = document.getElementById('recipe-display-card');
         const titleEl = document.getElementById('display-title');
+        const ingEl = document.getElementById('display-ingredients');
         const instEl = document.getElementById('display-instructions');
         
         if (select.value === "") {
@@ -322,17 +338,19 @@
 
         const recipe = recipesData[select.value];
         titleEl.textContent = recipe.name;
+        ingEl.textContent = recipe.ingredients;
         instEl.textContent = recipe.instructions;
         
         displayCard.style.display = 'block';
     }
 
+    // 將 A(名稱)、B(材料)、C(做法) 完美組合成一條完整訊息
     function generateMessage() {
         const select = document.getElementById('recipe-select');
         if (select.value === "") return "";
         
         const recipe = recipesData[select.value];
-        return `🍳 *【OVERCOOKED CAFE 精選食譜分享】*\n\n📌 *食譜名稱：* ${recipe.name}\n\n📖 *製作做法：*\n${recipe.instructions}`;
+        return `🍳 *【OVERCOOKED CAFE 精選食譜分享】*\n\n📌 *食譜名稱：* ${recipe.name}\n\n📋 *所需材料：*\n${recipe.ingredients}\n\n📖 *製作做法：*\n${recipe.instructions}`;
     }
 
     function copyToClipboard() {

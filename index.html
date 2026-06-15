@@ -101,6 +101,7 @@
             background-repeat: no-repeat;
             background-position: right 12px center;
             background-size: 16px;
+            margin-bottom: 15px; /* 加點間距給下方的隨機按鈕 */
         }
 
         select:focus {
@@ -148,14 +149,8 @@
             margin-bottom: 20px;
         }
 
-        .btn-group {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 10px;
-        }
-
-        .btn {
-            flex: 1;
+        .share-btn {
+            width: 100%;
             background: var(--lv-dark);
             color: var(--lv-white);
             border: none;
@@ -165,21 +160,38 @@
             font-weight: 600;
             letter-spacing: 1px;
             cursor: pointer;
+            margin-bottom: 10px;
             transition: opacity 0.2s;
         }
 
-        .btn:active {
+        .share-btn:active {
             opacity: 0.9;
-        }
-
-        .random-btn {
-            background: var(--lv-gold);
-            color: white;
         }
 
         .share-btn.whatsapp-style {
             background: #25D366;
+            color: white;
             margin-bottom: 0;
+        }
+
+        /* 隨機按鈕專用樣式 */
+        .random-btn {
+            width: 100%;
+            background: transparent;
+            color: var(--lv-gold);
+            border: 1px solid var(--lv-gold);
+            padding: 10px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-transform: uppercase;
+        }
+
+        .random-btn:active {
+            background: rgba(197, 160, 89, 0.1);
         }
 
         .loading {
@@ -215,10 +227,10 @@
             <select id="recipe-select" style="display: none;" onchange="handleRecipeChange()">
                 <option value="">-- 請選擇食譜 --</option>
             </select>
+            <button id="random-btn" class="random-btn" style="display: none;" onclick="pickRandomRecipe()">
+                🎲 隨機挑選一個食譜 (Random Select)
+            </button>
         </div>
-        <button id="random-btn" class="btn random-btn" style="display: none; width: 100%; margin-top: 15px;" onclick="selectRandomRecipe()">
-            🎲 隨機推薦一個食譜
-        </button>
     </div>
 
     <div class="card recipe-content" id="recipe-display-card">
@@ -230,10 +242,12 @@
         <div class="section-label">📖 Instructions 做法</div>
         <div class="recipe-block" id="display-instructions"></div>
         
-        <div class="btn-group">
-            <button class="btn" onclick="copyToClipboard()">複製文字</button>
-            <button class="btn whatsapp-style" onclick="shareToWhatsApp()">分享至 WhatsApp</button>
-        </div>
+        <button class="share-btn" onclick="copyToClipboard()">
+            複製完整訊息 (Copy Message)
+        </button>
+        <button class="share-btn whatsapp-style" onclick="shareToWhatsApp()">
+            分享至 WhatsApp (Share via WhatsApp)
+        </button>
     </div>
 </div>
 
@@ -243,6 +257,7 @@
 
     let recipesData = [];
 
+    // 支援 Alt+Enter 換行的三欄位（A, B, C）CSV 解析器
     function parseCSV(text) {
         let lines = [];
         let row = [];
@@ -270,12 +285,8 @@
                 } else if (char === ',') {
                     row.push(field.trim());
                     field = '';
-                } else if (char === '
-' || (char === '
-' && nextChar === '
-')) {
-                    if (char === '
-') i++;
+                } else if (char === '\n' || (char === '\r' && nextChar === '\n')) {
+                    if (char === '\r') i++;
                     row.push(field.trim());
                     lines.push(row);
                     row = [];
@@ -292,12 +303,13 @@
 
         let result = [];
         lines.forEach((row, index) => {
-            if (index === 0) return;
+            if (index === 0) return; // 跳過首行標題列
+            // 確保至少有食譜名稱 (Column A)
             if (row.length >= 1 && row[0]) {
                 result.push({
                     name: row[0],
-                    ingredients: row[1] || '無',
-                    instructions: row[2] || '無'
+                    ingredients: row[1] || '無',   // Column B: 材料
+                    instructions: row[2] || '無'   // Column C: 做法
                 });
             }
         });
@@ -330,7 +342,7 @@
 
             loader.style.display = 'none';
             select.style.display = 'block';
-            randomBtn.style.display = 'block';
+            randomBtn.style.display = 'block'; // 成功載入後顯示隨機按鈕
             
         } catch (error) {
             console.error(error);
@@ -358,29 +370,29 @@
         displayCard.style.display = 'block';
     }
 
-    // 隨機選擇功能
-    function selectRandomRecipe() {
-        if (recipesData.length === 0) return;
-        const randomIndex = Math.floor(Math.random() * recipesData.length);
+    // 新增：隨機挑選食譜的函式
+    function pickRandomRecipe() {
+        if (recipesData.length === 0) {
+            alert('食譜數據尚未載入完成或無數據。');
+            return;
+        }
+        
         const select = document.getElementById('recipe-select');
+        // 隨機產生一個有效的食譜索引 (0 到 recipesData.length - 1)
+        const randomIndex = Math.floor(Math.random() * recipesData.length);
+        
+        // 變更下拉選單的值並手動觸發顯示邏輯
         select.value = randomIndex;
         handleRecipeChange();
     }
 
+    // 將 A(名稱)、B(材料)、C(做法) 完美組合成一條完整訊息
     function generateMessage() {
         const select = document.getElementById('recipe-select');
         if (select.value === "") return "";
         
         const recipe = recipesData[select.value];
-        return `🍳 *【OVERCOOKED CAFE 精選食譜分享】*
-
-📌 *食譜名稱：* ${recipe.name}
-
-📋 *所需材料：*
-${recipe.ingredients}
-
-📖 *製作做法：*
-${recipe.instructions}`;
+        return `🍳 *【OVERCOOKED CAFE 精選食譜分享】*\n\n📌 *食譜名稱：* ${recipe.name}\n\n📋 *所需材料：*\n${recipe.ingredients}\n\n📖 *製作做法：*\n${recipe.instructions}`;
     }
 
     function copyToClipboard() {

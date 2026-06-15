@@ -204,6 +204,9 @@
         <div id="dropdown-wrapper">
             <div class="loading" id="loader">Loading recipes from Google Sheets...</div>
             <select id="recipe-select" style="display: none;" onchange="handleRecipeChange()">
+                <button id="random-btn" class="share-btn" style="background: #C5A059; margin-top: 10px;" onclick="pickRandomRecipe()">
+    🎲 隨機挑選一個食譜
+</button>
                 <option value="">-- 請選擇食譜 --</option>
             </select>
         </div>
@@ -374,6 +377,20 @@
     }
 
     window.addEventListener('DOMContentLoaded', loadRecipes);
+    
+    function pickRandomRecipe() {
+    if (recipesData.length === 0) return;
+    
+    // 隨機選取一個索引
+    const randomIndex = Math.floor(Math.random() * recipesData.length);
+    
+    // 將選中的索引設給 select，並手動觸發 change 事件
+    const select = document.getElementById('recipe-select');
+    select.value = randomIndex;
+    
+    // 呼叫原本的處理函數更新畫面
+    handleRecipeChange();
+}
 </script>
 
 </body>

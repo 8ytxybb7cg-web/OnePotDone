@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>一鑊熟</title>
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#a9c6a4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="一鑊熟">
+<style>
+:root{
+--green:#a9c6a4; --deep:#47663f; --deep2:#38512f;
+--cream:#faf6ec; --card:#fffdf7; --ink:#3d3a30; --muted:#8a8474;
+--line:#e3ddc9; --pill:#e7efdf;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:"PingFang HK","Microsoft JhengHei",system-ui,sans-serif;background:var(--cream);color:var(--ink);line-height:1.6;min-height:100vh}
+header{background:linear-gradient(180deg,#b7d0b1,var(--green));text-align:center;padding:28px 20px 22px;border-bottom:3px solid #93b58d}
+header .pot{font-size:2rem;line-height:1}
+h1{margin:6px 0 2px;font-size:1.9rem;letter-spacing:6px;color:var(--deep2);font-weight:800}
+.subtitle{font-size:.82rem;color:#55704d;letter-spacing:2px}
+.test-badge{display:inline-block;margin-top:8px;background:#fff3d6;color:#8a6d1f;border:1px solid #e8d29a;border-radius:999px;padding:2px 12px;font-size:.75rem;font-weight:700}
+.container{max-width:620px;margin:0 auto;padding:20px 16px 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 4px 16px rgba(90,110,70,.08);margin-bottom:18px}
+label.lbl{display:block;font-size:.82rem;font-weight:700;letter-spacing:1px;color:var(--deep);margin-bottom:10px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.chip{border:1.5px solid var(--green);background:#fff;color:var(--deep);border-radius:999px;padding:7px 16px;font-size:.95rem;font-weight:700;cursor:pointer;font-family:inherit}
+.chip .n{font-size:.75rem;opacity:.75;font-weight:600}
+.chip.active{background:var(--deep);border-color:var(--deep);color:#fff}
+input[type=search]{width:100%;padding:12px 14px;font-size:1rem;font-family:inherit;border:1.5px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);outline:none;margin-bottom:12px}
+input[type=search]:focus{border-color:var(--green)}
+select{width:100%;padding:12px 38px 12px 14px;font-size:1rem;font-family:inherit;border:1.5px solid var(--line);border-radius:14px;background:#fff url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%2347663f' stroke-width='2' stroke-linecap='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") no-repeat right 12px center/16px;color:var(--ink);outline:none;appearance:none;cursor:pointer;margin-bottom:12px}
+select:focus{border-color:var(--green)}
+.count{font-size:.8rem;color:var(--muted);margin:-4px 0 12px}
+.random-btn{width:100%;background:var(--pill);color:var(--deep2);border:1.5px dashed #93b58d;padding:12px;border-radius:14px;font-size:.95rem;font-weight:700;cursor:pointer;font-family:inherit}
+.random-btn:active{background:#dce8d2}
+.loading{text-align:center;color:var(--muted);padding:18px 0}
+.error-msg{color:#9b301a;text-align:center;background:rgba(155,48,26,.06);border-radius:14px;padding:12px}
+.recipe-content{display:none;animation:fadeIn .35s ease-out}
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.cat-tag{display:inline-block;background:var(--pill);color:var(--deep);border-radius:999px;padding:2px 12px;font-size:.78rem;font-weight:700;margin-bottom:8px}
+.recipe-title{font-size:1.35rem;font-weight:800;margin:0 0 12px;color:var(--deep2);line-height:1.4}
+.water-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.water-pill{background:var(--deep);color:#fff;border-radius:14px;padding:9px 16px;font-size:1.05rem;font-weight:800;letter-spacing:.5px}
+.water-pill.rest{background:#fff;color:var(--deep);border:1.5px solid var(--green)}
+.section-label{font-size:.85rem;font-weight:800;color:var(--deep);letter-spacing:1px;margin:16px 0 8px}
+.check-list{list-style:none;margin:0;padding:6px 14px;background:#f6f2e4;border-radius:14px;border-left:4px solid var(--green)}
+.check-list li{border-bottom:1px dashed var(--line)}
+.check-list li:last-child{border-bottom:none}
+.check-list label{display:flex;align-items:center;gap:10px;padding:9px 0;cursor:pointer;font-size:.98rem}
+.check-list input{width:20px;height:20px;accent-color:var(--deep);flex:none;margin:0}
+.check-list input:checked+span{color:var(--muted);text-decoration:line-through}
+.recipe-block{font-size:.98rem;white-space:pre-wrap;background:#f6f2e4;padding:14px;border-radius:14px;border-left:4px solid var(--green)}
+.btn{width:100%;border:none;padding:13px;border-radius:14px;font-size:.95rem;font-weight:700;cursor:pointer;font-family:inherit;margin-top:10px}
+.btn:active{opacity:.88}
+.btn.copy-ing{background:#fff;color:var(--deep);border:1.5px solid var(--green)}
+.btn.copy-all{background:var(--deep);color:#fff}
+.btn.whatsapp{background:#25d366;color:#fff}
+#toast{position:fixed;left:50%;bottom:34px;transform:translate(-50%,16px);background:rgba(56,81,47,.95);color:#fff;padding:10px 22px;border-radius:999px;font-size:.9rem;font-weight:700;opacity:0;pointer-events:none;transition:all .25s;z-index:50;max-width:88vw;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<header>
+<div class="pot">🍲</div>
+<h1>一鑊熟</h1>
+<div class="subtitle">大同電鍋 · 免炒免睇火</div>
+</header>
+
+<div class="container">
+<div class="card">
+<label class="lbl">揀分類</label>
+<div class="chips" id="chips"></div>
+<input type="search" id="search" placeholder="搜尋食譜或材料…（例如：剝皮辣椒）" autocomplete="off">
+<div class="loading" id="loader">載入食譜中…</div>
+<select id="recipe-select" style="display:none"></select>
+<div class="count" id="count" style="display:none"></div>
+<button id="random-btn" class="random-btn" style="display:none">🎲 今晚食乜？隨機抽一個</button>
+</div>
+
+<div class="card recipe-content" id="recipe-display-card">
+<span class="cat-tag" id="display-cat"></span>
+<h2 class="recipe-title" id="display-title"></h2>
+<div class="water-row" id="water-row"></div>
+
+<div class="section-label">📋 材料（逐項剔）</div>
+<ul class="check-list" id="display-ingredients"></ul>
+<button class="btn copy-ing" id="copy-ing-btn">複製材料清單</button>
+
+<div class="section-label">📖 做法</div>
+<div class="recipe-block" id="display-instructions"></div>
+
+<button class="btn copy-all" id="copy-all-btn">複製完整訊息</button>
+<button class="btn whatsapp" id="whatsapp-btn">分享至 WhatsApp</button>
+</div>
+</div>
+<div id="toast"></div>
+
+<script>
+const SPREADSHEET_ID = '19hX7OpYy2h5LrMSR3TuSOpYpT6hC7w6o4rLjqq_6fMU';
+const CSV_URL = 'https://docs.google.com/spreadsheets/d/' + SPREADSHEET_ID + '/gviz/tq?tqx=out:csv';
+
+let recipesData = [];
+let activeCat = '全部';
+let currentRecipe = null;
+
+function parseCSV(text){
+const lines=[]; let row=[], field='', inQuotes=false;
+for(let i=0;i<text.length;i++){
+const c=text[i], n=text[i+1];
+if(inQuotes){
+if(c==='"'){ if(n==='"'){field+='"';i++;} else inQuotes=false;}
+else field+=c;
+}else{
+if(c==='"') inQuotes=true;
+else if(c===','){ row.push(field.trim()); field='';}
+else if(c==='\n' || (c==='\r' && n==='\n')){ if(c==='\r')i++; row.push(field.trim()); lines.push(row); row=[]; field='';}
+else field+=c;
+}
+}
+if(field || row.length){ row.push(field.trim()); lines.push(row);}
+
+const result=[]; let cat='其他';
+lines.forEach(r=>{
+const name=(r[0]||'').trim(), ing=(r[1]||'').trim(), inst=(r[2]||'').trim();
+if(!name) return;
+if(!ing &&!inst){ cat=name; return;} // 分類標題行，唔係食譜
+result.push({name:name, ingredients:ing, instructions:inst, category:cat});
+});
+return result;
+}
+
+function extractWater(inst){
+const out=[]; const re=/外鍋(再加|加|放)?\s*([0-9]+(?:\.[0-9]+)?|大半|半)\s*杯水/g; let m;
+while((m=re.exec(inst))!==null){
+const amt=/[0-9]/.test(m[2])? m[2]+' 杯水': m[2]+'杯水';
+out.push((out.length && (m[1]==='再加'||m[1]==='加')? '再加 ': '外鍋 ') + amt);
+}
+return out;
+}
+function extractRest(inst){
+const m=inst.match(/焗\s*([0-9]+)\s*分鐘/);
+return m? '跳掣後焗 ' + m[1] + ' 分鐘': '';
+}
+function splitIngredients(ing){
+return ing.split(/[、，,；;\n]+/).map(s=>s.trim().replace(/。$/,'')).filter(Boolean);
+}
+
+function filtered(){
+const q=document.getElementById('search').value.trim();
+return recipesData.filter(r=>
+(activeCat==='全部' || r.category===activeCat) &&
+(!q || r.name.includes(q) || r.ingredients.includes(q))
+);
+}
+
+function renderChips(){
+const cats=['全部'];
+recipesData.forEach(r=>{ if(!cats.includes(r.category)) cats.push(r.category);});
+const box=document.getElementById('chips'); box.innerHTML='';
+cats.forEach(c=>{
+const n = c==='全部'? recipesData.length: recipesData.filter(r=>r.category===c).length;
+const b=document.createElement('button');
+b.className='chip'+(c===activeCat?' active':'');
+b.innerHTML='';
+b.appendChild(document.createTextNode(c+' '));
+const s=document.createElement('span'); s.className='n'; s.textContent=n; b.appendChild(s);
+b.onclick=()=>{ activeCat=c; renderChips(); renderList();};
+box.appendChild(b);
+});
+}
+
+function renderList(keepName){
+const select=document.getElementById('recipe-select');
+const list=filtered();
+select.innerHTML='';
+const ph=document.createElement('option'); ph.value='';
+ph.textContent = list.length? '-- 請選擇食譜 --': '（冇符合嘅食譜）';
+select.appendChild(ph);
+list.forEach(r=>{
+const o=document.createElement('option');
+o.value=r.name; o.textContent=r.name; select.appendChild(o);
+});
+if(keepName && list.some(r=>r.name===keepName)) select.value=keepName;
+const count=document.getElementById('count');
+count.style.display='block';
+count.textContent='共 ' + list.length + ' 個食譜' + (activeCat!=='全部'? '（'+activeCat+'類）': '');
+}
+
+function showRecipe(recipe){
+currentRecipe=recipe;
+const card=document.getElementById('recipe-display-card');
+if(!recipe){ card.style.display='none'; return;}
+document.getElementById('display-cat').textContent=recipe.category+'類';
+document.getElementById('display-title').textContent=recipe.name;
+
+const wr=document.getElementById('water-row'); wr.innerHTML='';
+extractWater(recipe.instructions).forEach(w=>{
+const s=document.createElement('span'); s.className='water-pill'; s.textContent='💧 '+w; wr.appendChild(s);
+});
+const rest=extractRest(recipe.instructions);
+if(rest){
+const s=document.createElement('span'); s.className='water-pill rest'; s.textContent='⏳ '+rest; wr.appendChild(s);
+}
+wr.style.display = wr.children.length? 'flex': 'none';
+
+const ul=document.getElementById('display-ingredients'); ul.innerHTML='';
+splitIngredients(recipe.ingredients).forEach(item=>{
+const li=document.createElement('li');
+const lab=document.createElement('label');
+const cb=document.createElement('input'); cb.type='checkbox';
+const sp=document.createElement('span'); sp.textContent=item;
+lab.appendChild(cb); lab.appendChild(sp); li.appendChild(lab); ul.appendChild(li);
+});
+
+document.getElementById('display-instructions').textContent=recipe.instructions;
+card.style.display='block';
+}
+
+function toast(msg){
+const t=document.getElementById('toast');
+t.textContent=msg; t.classList.add('show');
+clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),2200);
+}
+async function copyText(text, okMsg){
+try{ await navigator.clipboard.writeText(text); toast(okMsg);}
+catch(e){
+const ta=document.createElement('textarea');
+ta.value=text; document.body.appendChild(ta); ta.select();
+try{ document.execCommand('copy'); toast(okMsg);}
+catch(_){ toast('複製失敗，請手動複製');}
+ta.remove();
+}
+}
+function generateMessage(){
+if(!currentRecipe) return '';
+const r=currentRecipe;
+const water=extractWater(r.instructions).join('，');
+const rest=extractRest(r.instructions);
+return '🍲 *【一鑊熟食譜】*\n\n📌 *'+r.name+'*（'+r.category+'類）' +
+(water? '\n💧 *'+water+'*' + (rest? '，'+rest: ''): '') +
+'\n\n📋 *材料：*\n'+r.ingredients+'\n\n📖 *做法：*\n'+r.instructions;
+}
+
+async function loadRecipes(){
+const loader=document.getElementById('loader');
+try{
+const res=await fetch(CSV_URL);
+if(!res.ok) throw new Error();
+recipesData=parseCSV(await res.text());
+if(!recipesData.length) throw new Error();
+loader.style.display='none';
+document.getElementById('recipe-select').style.display='block';
+document.getElementById('random-btn').style.display='block';
+renderChips(); renderList();
+}catch(e){
+console.error(e);
+loader.innerHTML='<div class="error-msg">讀取失敗，請確認 Google Sheet 已設定為「知道連結的任何人均可檢視」，再重新整理。</div>';
+}
+}
+
+document.getElementById('recipe-select').addEventListener('change', e=>{
+showRecipe(recipesData.find(r=>r.name===e.target.value) || null);
+});
+document.getElementById('search').addEventListener('input', ()=>renderList(currentRecipe && currentRecipe.name));
+document.getElementById('random-btn').addEventListener('click', ()=>{
+const list=filtered();
+if(!list.length){ toast('冇符合嘅食譜可以抽'); return;}
+let pick=list[Math.floor(Math.random()*list.length)];
+if(list.length>1 && currentRecipe && pick.name===currentRecipe.name)
+pick=list[(list.indexOf(pick)+1)%list.length];
+document.getElementById('recipe-select').value=pick.name;
+showRecipe(pick);
+document.getElementById('recipe-display-card').scrollIntoView({behavior:'smooth',block:'start'});
+});
+document.getElementById('copy-ing-btn').addEventListener('click', ()=>{
+if(!currentRecipe) return;
+const items=splitIngredients(currentRecipe.ingredients).map(i=>'・'+i).join('\n');
+copyText('🛒 '+currentRecipe.name+' 材料清單\n'+items, '材料清單已複製 ✓');
+});
+document.getElementById('copy-all-btn').addEventListener('click', ()=>{
+const t=generateMessage(); if(t) copyText(t,'食譜訊息已複製 ✓');
+});
+document.getElementById('whatsapp-btn').addEventListener('click', ()=>{
+const t=generateMessage(); if(!t) return;
+window.open('https://api.whatsapp.com/send?text='+encodeURIComponent(t),'_blank');
+});
+window.addEventListener('DOMContentLoaded', loadRecipes);
+</script>
+</body>
+</html>

@@ -60,6 +60,20 @@ select:focus{border-color:var(--green)}
 .btn.copy-ing{background:#fff;color:var(--deep);border:1.5px solid var(--green)}
 .btn.copy-all{background:var(--deep);color:#fff}
 .btn.whatsapp{background:#25d366;color:#fff}
+.title-row{display:flex;align-items:flex-start;gap:10px}
+.title-row .recipe-title{flex:1}
+.fav-btn{flex:none;border:1.5px solid var(--line);background:#fff;border-radius:999px;width:44px;height:44px;font-size:1.25rem;cursor:pointer;line-height:1}
+.fav-btn.on{border-color:#e58aa5;background:#fdf0f4}
+.recent-box{margin-top:14px;display:none}
+.recent-box .lbl{margin-bottom:8px}
+.recent-chips{display:flex;gap:8px;flex-wrap:wrap}
+.recent-chip{border:1px solid var(--line);background:#f6f2e4;color:var(--ink);border-radius:999px;padding:6px 13px;font-size:.88rem;cursor:pointer;font-family:inherit}
+.steps{list-style:none;counter-reset:step;margin:0;padding:6px 14px;background:#f6f2e4;border-radius:14px;border-left:4px solid var(--green)}
+.steps li{counter-increment:step;display:flex;gap:11px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:.98rem}
+.steps li:last-child{border-bottom:none}
+.steps li::before{content:counter(step);flex:none;width:24px;height:24px;border-radius:50%;background:var(--deep);color:#fff;font-size:.8rem;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:2px}
+.btn.copy-link{background:#fff;color:var(--deep);border:1.5px solid var(--green)}
+.cache-note{font-size:.8rem;color:#8a6d1f;background:#fff3d6;border-radius:10px;padding:8px 12px;margin-bottom:12px;display:none}
 #toast{position:fixed;left:50%;bottom:34px;transform:translate(-50%,16px);background:rgba(56,81,47,.95);color:#fff;padding:10px 22px;border-radius:999px;font-size:.9rem;font-weight:700;opacity:0;pointer-events:none;transition:all .25s;z-index:50;max-width:88vw;text-align:center}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 </style>
@@ -76,15 +90,17 @@ select:focus{border-color:var(--green)}
 <label class="lbl">揀分類</label>
 <div class="chips" id="chips"></div>
 <input type="search" id="search" placeholder="搜尋食譜或材料…（例如：剝皮辣椒）" autocomplete="off">
+<div class="cache-note" id="cache-note"></div>
 <div class="loading" id="loader">載入食譜中…</div>
 <select id="recipe-select" style="display:none"></select>
 <div class="count" id="count" style="display:none"></div>
 <button id="random-btn" class="random-btn" style="display:none">🎲 今晚食乜？隨機抽一個</button>
+<div class="recent-box" id="recent-box"><label class="lbl">🕘 最近揀過</label><div class="recent-chips" id="recent-chips"></div></div>
 </div>
 
 <div class="card recipe-content" id="recipe-display-card">
 <span class="cat-tag" id="display-cat"></span>
-<h2 class="recipe-title" id="display-title"></h2>
+<div class="title-row"><h2 class="recipe-title" id="display-title"></h2><button class="fav-btn" id="fav-btn" aria-label="加入最愛">🤍</button></div>
 <div class="water-row" id="water-row"></div>
 
 <div class="section-label">📋 材料（逐項剔）</div>
@@ -92,8 +108,9 @@ select:focus{border-color:var(--green)}
 <button class="btn copy-ing" id="copy-ing-btn">複製材料清單</button>
 
 <div class="section-label">📖 做法</div>
-<div class="recipe-block" id="display-instructions"></div>
+<ol class="steps" id="display-instructions"></ol>
 
+<button class="btn copy-link" id="copy-link-btn">複製分享連結</button>
 <button class="btn copy-all" id="copy-all-btn">複製完整訊息</button>
 <button class="btn whatsapp" id="whatsapp-btn">分享至 WhatsApp</button>
 </div>
@@ -107,6 +124,32 @@ const CSV_URL = 'https://docs.google.com/spreadsheets/d/' + SPREADSHEET_ID + '/g
 let recipesData = [];
 let activeCat = '全部';
 let currentRecipe = null;
+let favs=[]; try{ favs=JSON.parse(localStorage.getItem('onepot_favs')||'[]'); }catch(e){}
+let recents=[]; try{ recents=JSON.parse(localStorage.getItem('onepot_recent')||'[]'); }catch(e){}
+function saveFavs(){ try{localStorage.setItem('onepot_favs',JSON.stringify(favs));}catch(e){} }
+function isFav(name){ return favs.includes(name); }
+function pushRecent(name){
+recents=[name].concat(recents.filter(n=>n!==name)).slice(0,8);
+try{localStorage.setItem('onepot_recent',JSON.stringify(recents));}catch(e){}
+renderRecents();
+}
+function renderRecents(){
+const box=document.getElementById('recent-box'), wrap=document.getElementById('recent-chips');
+const valid=recents.filter(n=>recipesData.some(r=>r.name===n));
+box.style.display=valid.length?'block':'none'; wrap.innerHTML='';
+valid.forEach(n=>{
+const b=document.createElement('button'); b.className='recent-chip';
+b.textContent=(isFav(n)?'❤️ ':'')+n;
+b.onclick=()=>{ activeCat='全部'; document.getElementById('search').value=''; renderChips(); renderList(n);
+document.getElementById('recipe-select').value=n;
+showRecipe(recipesData.find(r=>r.name===n));
+document.getElementById('recipe-display-card').scrollIntoView({behavior:'smooth',block:'start'}); };
+wrap.appendChild(b);
+});
+}
+function splitSteps(inst){
+return inst.split(/[。；;\n]+/).map(x=>x.trim()).filter(Boolean);
+}
 
 function parseCSV(text){
 const lines=[]; let row=[], field='', inQuotes=false;
@@ -153,21 +196,21 @@ return ing.split(/[、，,；;\n]+/).map(s=>s.trim().replace(/。$/,'')).filter(
 function filtered(){
 const q=document.getElementById('search').value.trim();
 return recipesData.filter(r=>
-(activeCat==='全部' || r.category===activeCat) &&
+(activeCat==='全部' || (activeCat==='最愛' ? isFav(r.name) : r.category===activeCat)) &&
 (!q || r.name.includes(q) || r.ingredients.includes(q))
 );
 }
 
 function renderChips(){
-const cats=['全部'];
+const cats=['全部','最愛'];
 recipesData.forEach(r=>{ if(!cats.includes(r.category)) cats.push(r.category);});
 const box=document.getElementById('chips'); box.innerHTML='';
 cats.forEach(c=>{
-const n = c==='全部'? recipesData.length: recipesData.filter(r=>r.category===c).length;
+const n = c==='全部'? recipesData.length: c==='最愛'? recipesData.filter(r=>isFav(r.name)).length: recipesData.filter(r=>r.category===c).length;
 const b=document.createElement('button');
 b.className='chip'+(c===activeCat?' active':'');
 b.innerHTML='';
-b.appendChild(document.createTextNode(c+' '));
+b.appendChild(document.createTextNode((c==='最愛'?'❤️最愛':c)+' '));
 const s=document.createElement('span'); s.className='n'; s.textContent=n; b.appendChild(s);
 b.onclick=()=>{ activeCat=c; renderChips(); renderList();};
 box.appendChild(b);
@@ -179,7 +222,7 @@ const select=document.getElementById('recipe-select');
 const list=filtered();
 select.innerHTML='';
 const ph=document.createElement('option'); ph.value='';
-ph.textContent = list.length? '-- 請選擇食譜 --': '（冇符合嘅食譜）';
+ph.textContent = list.length? '-- 請選擇食譜 --': (activeCat==='最愛' && !document.getElementById('search').value.trim()? '（未有最愛，撳食譜旁邊個心加入）':'（冇符合嘅食譜）');
 select.appendChild(ph);
 list.forEach(r=>{
 const o=document.createElement('option');
@@ -188,7 +231,7 @@ o.value=r.name; o.textContent=r.name; select.appendChild(o);
 if(keepName && list.some(r=>r.name===keepName)) select.value=keepName;
 const count=document.getElementById('count');
 count.style.display='block';
-count.textContent='共 ' + list.length + ' 個食譜' + (activeCat!=='全部'? '（'+activeCat+'類）': '');
+count.textContent='共 ' + list.length + ' 個食譜' + (activeCat==='最愛'? '（最愛）': activeCat!=='全部'? '（'+activeCat+'類）': '');
 }
 
 function showRecipe(recipe){
@@ -217,7 +260,16 @@ const sp=document.createElement('span'); sp.textContent=item;
 lab.appendChild(cb); lab.appendChild(sp); li.appendChild(lab); ul.appendChild(li);
 });
 
-document.getElementById('display-instructions').textContent=recipe.instructions;
+const ol=document.getElementById('display-instructions'); ol.innerHTML='';
+splitSteps(recipe.instructions).forEach(st=>{
+const li=document.createElement('li'); const sp=document.createElement('span'); sp.textContent=st;
+li.appendChild(sp); ol.appendChild(li);
+});
+const fb=document.getElementById('fav-btn');
+fb.textContent=isFav(recipe.name)?'❤️':'🤍';
+fb.classList.toggle('on',isFav(recipe.name));
+fb.setAttribute('aria-label',isFav(recipe.name)?'移除最愛':'加入最愛');
+pushRecent(recipe.name);
 card.style.display='block';
 }
 
@@ -251,15 +303,36 @@ const loader=document.getElementById('loader');
 try{
 const res=await fetch(CSV_URL);
 if(!res.ok) throw new Error();
-recipesData=parseCSV(await res.text());
+const csv=await res.text();
+try{ localStorage.setItem('onepot_csv_cache',csv); localStorage.setItem('onepot_csv_time',String(Date.now())); }catch(e){}
+recipesData=parseCSV(csv);
 if(!recipesData.length) throw new Error();
 loader.style.display='none';
 document.getElementById('recipe-select').style.display='block';
 document.getElementById('random-btn').style.display='block';
-renderChips(); renderList();
+renderChips(); renderList(); renderRecents();
+const want=new URLSearchParams(location.search).get('recipe');
+if(want){
+const r=recipesData.find(x=>x.name===want);
+if(r){ document.getElementById('recipe-select').value=r.name; showRecipe(r);
+document.getElementById('recipe-display-card').scrollIntoView({behavior:'smooth',block:'start'}); }
+else toast('搵唔到呢個食譜');
+}
 }catch(e){
 console.error(e);
+let cached=null; try{ cached=localStorage.getItem('onepot_csv_cache'); }catch(_){}
+if(cached){
+recipesData=parseCSV(cached);
+loader.style.display='none';
+document.getElementById('recipe-select').style.display='block';
+document.getElementById('random-btn').style.display='block';
+const note=document.getElementById('cache-note');
+note.style.display='block';
+note.textContent='⚠️ 而家連唔到 Google Sheet，顯示緊上次載入嘅食譜。';
+renderChips(); renderList(); renderRecents();
+}else{
 loader.innerHTML='<div class="error-msg">讀取失敗，請確認 Google Sheet 已設定為「知道連結的任何人均可檢視」，再重新整理。</div>';
+}
 }
 }
 
@@ -276,6 +349,20 @@ pick=list[(list.indexOf(pick)+1)%list.length];
 document.getElementById('recipe-select').value=pick.name;
 showRecipe(pick);
 document.getElementById('recipe-display-card').scrollIntoView({behavior:'smooth',block:'start'});
+});
+document.getElementById('fav-btn').addEventListener('click', ()=>{
+if(!currentRecipe) return;
+if(isFav(currentRecipe.name)){ favs=favs.filter(n=>n!==currentRecipe.name); toast('已移除最愛'); }
+else{ favs.push(currentRecipe.name); toast('已加入最愛 ❤️'); }
+saveFavs(); renderChips(); renderList(currentRecipe.name); renderRecents();
+const fb=document.getElementById('fav-btn');
+fb.textContent=isFav(currentRecipe.name)?'❤️':'🤍';
+fb.classList.toggle('on',isFav(currentRecipe.name));
+});
+document.getElementById('copy-link-btn').addEventListener('click', ()=>{
+if(!currentRecipe) return;
+const url=location.href.split(/[?#]/)[0]+'?recipe='+encodeURIComponent(currentRecipe.name);
+copyText(url,'分享連結已複製 ✓');
 });
 document.getElementById('copy-ing-btn').addEventListener('click', ()=>{
 if(!currentRecipe) return;

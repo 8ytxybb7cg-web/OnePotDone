@@ -3,8 +3,8 @@
   "short_name": "一鑊熟",
   "start_url": ".",
   "display": "standalone",
-  "theme_color": "#2d2926",
-  "background_color": "#2d2926",
+  "theme_color": "#a9c6a4",
+  "background_color": "#a9c6a4",
   "icons": [
     {
       "src": "icon.png",

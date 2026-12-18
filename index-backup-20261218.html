@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="robots" content="noindex, nofollow">
+    <title>OVERCOOKED RECIPE SHARE</title>
+    <link rel="apple-touch-icon" href="icon.png">
+    <link rel="icon" type="image/png" href="icon.png">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#a9c6a4">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="一鑊熟">
+    <style>
+        :root {
+            --lv-bg: #FAF9F6;
+            --lv-gold: #C5A059;
+            --lv-dark: #2D2926;
+            --lv-white: #FFFFFF;
+            --lv-grey: #f4f4f4;
+            --lv-border: rgba(197, 160, 89, 0.3);
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Optima", "Hoefler Text", "PingFang HK", "Microsoft JhengHei", serif;
+            background-color: var(--lv-bg);
+            color: var(--lv-dark);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        header {
+            background: var(--lv-white);
+            padding: 30px 20px;
+            text-align: center;
+            border-bottom: 1px solid var(--lv-gold);
+            width: 100%;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+        }
+
+        h1 {
+            font-weight: 300;
+            letter-spacing: 4px;
+            margin: 0;
+            font-size: 1.5rem;
+            text-transform: uppercase;
+            color: var(--lv-dark);
+        }
+
+        .subtitle {
+            font-size: 0.7rem;
+            color: var(--lv-gold);
+            margin-top: 8px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            padding: 30px 20px;
+            flex-grow: 1;
+        }
+
+        .card {
+            background: var(--lv-white);
+            border: 1px solid var(--lv-border);
+            border-radius: 4px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+            color: var(--lv-gold);
+            text-transform: uppercase;
+        }
+
+        select {
+            width: 100%;
+            padding: 12px;
+            font-size: 0.95rem;
+            font-family: inherit;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background-color: var(--lv-white);
+            color: var(--lv-dark);
+            outline: none;
+            transition: border-color 0.2s;
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23C5A059' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            background-size: 16px;
+            margin-bottom: 15px; /* 加點間距給下方的隨機按鈕 */
+        }
+
+        select:focus {
+            border-color: var(--lv-gold);
+        }
+
+        .recipe-content {
+            display: none;
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .recipe-title {
+            font-size: 1.2rem;
+            font-weight: 500;
+            margin-top: 0;
+            margin-bottom: 15px;
+            letter-spacing: 1px;
+            border-bottom: 1px solid var(--lv-grey);
+            padding-bottom: 10px;
+            color: var(--lv-dark);
+        }
+
+        .section-label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--lv-gold);
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+        }
+
+        .recipe-block {
+            font-size: 0.95rem;
+            color: #444;
+            white-space: pre-wrap;
+            background: var(--lv-bg);
+            padding: 15px;
+            border-radius: 4px;
+            border-left: 3px solid var(--lv-gold);
+            margin-bottom: 20px;
+        }
+
+        .share-btn {
+            width: 100%;
+            background: var(--lv-dark);
+            color: var(--lv-white);
+            border: none;
+            padding: 14px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            cursor: pointer;
+            margin-bottom: 10px;
+            transition: opacity 0.2s;
+        }
+
+        .share-btn:active {
+            opacity: 0.9;
+        }
+
+        .share-btn.whatsapp-style {
+            background: #25D366;
+            color: white;
+            margin-bottom: 0;
+        }
+
+        /* 隨機按鈕專用樣式 */
+        .random-btn {
+            width: 100%;
+            background: transparent;
+            color: var(--lv-gold);
+            border: 1px solid var(--lv-gold);
+            padding: 10px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-transform: uppercase;
+        }
+
+        .random-btn:active {
+            background: rgba(197, 160, 89, 0.1);
+        }
+
+        .loading {
+            text-align: center;
+            font-size: 0.9rem;
+            color: #888;
+            padding: 20px 0;
+            letter-spacing: 1px;
+        }
+
+        .error-msg {
+            color: #9B301A;
+            text-align: center;
+            font-size: 0.9rem;
+            padding: 10px;
+            background: rgba(155, 48, 26, 0.05);
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>OVERCOOKED CAFE</h1>
+    <div class="subtitle">Recipe Dispatcher 食譜分享系統</div>
+</header>
+
+<div class="container">
+    <div class="card">
+        <label for="recipe-select">Select Recipe 選擇食譜</label>
+        <div id="dropdown-wrapper">
+            <div class="loading" id="loader">Loading recipes from Google Sheets...</div>
+            <select id="recipe-select" style="display: none;" onchange="handleRecipeChange()">
+                <option value="">-- 請選擇食譜 --</option>
+            </select>
+            <button id="random-btn" class="random-btn" style="display: none;" onclick="pickRandomRecipe()">
+                🎲 隨機挑選一個食譜 (Random Select)
+            </button>
+        </div>
+    </div>
+
+    <div class="card recipe-content" id="recipe-display-card">
+        <h2 class="recipe-title" id="display-title"></h2>
+        
+        <div class="section-label">📋 Ingredients 材料</div>
+        <div class="recipe-block" id="display-ingredients"></div>
+
+        <div class="section-label">📖 Instructions 做法</div>
+        <div class="recipe-block" id="display-instructions"></div>
+        
+        <button class="share-btn" onclick="copyToClipboard()">
+            複製完整訊息 (Copy Message)
+        </button>
+        <button class="share-btn whatsapp-style" onclick="shareToWhatsApp()">
+            分享至 WhatsApp (Share via WhatsApp)
+        </button>
+    </div>
+</div>
+
+<script>
+    const SPREADSHEET_ID = '19hX7OpYy2h5LrMSR3TuSOpYpT6hC7w6o4rLjqq_6fMU';
+    const CSV_URL = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:csv`;
+
+    let recipesData = [];
+
+    // 支援 Alt+Enter 換行的三欄位（A, B, C）CSV 解析器
+    function parseCSV(text) {
+        let lines = [];
+        let row = [];
+        let field = '';
+        let inQuotes = false;
+
+        for (let i = 0; i < text.length; i++) {
+            let char = text[i];
+            let nextChar = text[i + 1];
+
+            if (inQuotes) {
+                if (char === '"') {
+                    if (nextChar === '"') {
+                        field += '"';
+                        i++;
+                    } else {
+                        inQuotes = false;
+                    }
+                } else {
+                    field += char;
+                }
+            } else {
+                if (char === '"') {
+                    inQuotes = true;
+                } else if (char === ',') {
+                    row.push(field.trim());
+                    field = '';
+                } else if (char === '\n' || (char === '\r' && nextChar === '\n')) {
+                    if (char === '\r') i++;
+                    row.push(field.trim());
+                    lines.push(row);
+                    row = [];
+                    field = '';
+                } else {
+                    field += char;
+                }
+            }
+        }
+        if (field || row.length > 0) {
+            row.push(field.trim());
+            lines.push(row);
+        }
+
+        let result = [];
+        lines.forEach((row, index) => {
+            if (index === 0) return; // 跳過首行標題列
+            // 確保至少有食譜名稱 (Column A)
+            if (row.length >= 1 && row[0]) {
+                result.push({
+                    name: row[0],
+                    ingredients: row[1] || '無',   // Column B: 材料
+                    instructions: row[2] || '無'   // Column C: 做法
+                });
+            }
+        });
+        return result;
+    }
+
+    async function loadRecipes() {
+        const loader = document.getElementById('loader');
+        const select = document.getElementById('recipe-select');
+        const randomBtn = document.getElementById('random-btn');
+        
+        try {
+            const response = await fetch(CSV_URL);
+            if (!response.ok) throw new Error();
+            
+            const text = await response.text();
+            recipesData = parseCSV(text);
+            
+            if (recipesData.length === 0) {
+                loader.innerHTML = '<div class="error-msg">未能在試算表中找到有效的食譜數據</div>';
+                return;
+            }
+
+            recipesData.forEach((recipe, index) => {
+                const option = document.createElement('option');
+                option.value = index;
+                option.textContent = recipe.name;
+                select.appendChild(option);
+            });
+
+            loader.style.display = 'none';
+            select.style.display = 'block';
+            randomBtn.style.display = 'block'; // 成功載入後顯示隨機按鈕
+            
+        } catch (error) {
+            console.error(error);
+            loader.innerHTML = `<div class="error-msg">讀取失敗！請確認您的 Google Sheet 已設定權限為「知道連結的任何人均可檢視」。</div>`;
+        }
+    }
+
+    function handleRecipeChange() {
+        const select = document.getElementById('recipe-select');
+        const displayCard = document.getElementById('recipe-display-card');
+        const titleEl = document.getElementById('display-title');
+        const ingEl = document.getElementById('display-ingredients');
+        const instEl = document.getElementById('display-instructions');
+        
+        if (select.value === "") {
+            displayCard.style.display = 'none';
+            return;
+        }
+
+        const recipe = recipesData[select.value];
+        titleEl.textContent = recipe.name;
+        ingEl.textContent = recipe.ingredients;
+        instEl.textContent = recipe.instructions;
+        
+        displayCard.style.display = 'block';
+    }
+
+    // 新增：隨機挑選食譜的函式
+    function pickRandomRecipe() {
+        if (recipesData.length === 0) {
+            alert('食譜數據尚未載入完成或無數據。');
+            return;
+        }
+        
+        const select = document.getElementById('recipe-select');
+        // 隨機產生一個有效的食譜索引 (0 到 recipesData.length - 1)
+        const randomIndex = Math.floor(Math.random() * recipesData.length);
+        
+        // 變更下拉選單的值並手動觸發顯示邏輯
+        select.value = randomIndex;
+        handleRecipeChange();
+    }
+
+    // 將 A(名稱)、B(材料)、C(做法) 完美組合成一條完整訊息
+    function generateMessage() {
+        const select = document.getElementById('recipe-select');
+        if (select.value === "") return "";
+        
+        const recipe = recipesData[select.value];
+        return `🍳 *【OVERCOOKED CAFE 精選食譜分享】*\n\n📌 *食譜名稱：* ${recipe.name}\n\n📋 *所需材料：*\n${recipe.ingredients}\n\n📖 *製作做法：*\n${recipe.instructions}`;
+    }
+
+    function copyToClipboard() {
+        const text = generateMessage();
+        if (!text) return;
+
+        navigator.clipboard.writeText(text).then(() => {
+            alert('食譜訊息已成功複製到剪貼簿！');
+        }).catch(err => {
+            alert('複製失敗，請手動複製網頁上的文本。');
+        });
+    }
+
+    function shareToWhatsApp() {
+        const text = generateMessage();
+        if (!text) return;
+        
+        const encodedText = encodeURIComponent(text);
+        const whatsappUrl = `https://api.whatsapp.com/send?text=${encodedText}`;
+        window.open(whatsappUrl, '_blank');
+    }
+
+    window.addEventListener('DOMContentLoaded', loadRecipes);
+</script>
+
+</body>
+</html>

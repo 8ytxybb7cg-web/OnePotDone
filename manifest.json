@@ -1,0 +1,15 @@
+{
+  "name": "大同電鍋一鑊熟食譜",
+  "short_name": "一鑊熟",
+  "start_url": ".",
+  "display": "standalone",
+  "theme_color": "#2d2926",
+  "background_color": "#2d2926",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
